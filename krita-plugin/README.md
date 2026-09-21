@@ -37,8 +37,8 @@ export CLEARTOUCHD_SOCKET=/run/user/1000/cleartouchd.sock
 In `~/Dev/cleartouchd/config.json`, configure the bindings using Krita's actual niri app ID:
 
 ```json
-{ "app": "org.kde.krita", "event": "brush_size" },
-{ "app": "org.kde.krita", "event": "opacity" }
+{ "app": "krita", "event": "brush_size" },
+{ "app": "krita", "event": "opacity" }
 ```
 
 Check the app ID with:
