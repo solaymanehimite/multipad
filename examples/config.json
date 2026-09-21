@@ -1,0 +1,11 @@
+{
+  "left_zone_width": 0.20,
+  "right_rail_start": 0.80,
+  "sensitivity": 1.0,
+  "zones": [
+    { "app": "org.mozilla.firefox", "event": "volume" },
+    { "app": "org.mozilla.firefox", "event": "brightness" },
+    { "app": "*", "event": "custom_event_3" },
+    { "app": "org.example.editor", "event": "font_size" }
+  ]
+}
