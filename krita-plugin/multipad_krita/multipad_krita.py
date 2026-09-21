@@ -17,7 +17,10 @@ except ImportError:  # Krita builds using PyQt6
 
 SOCKET_PATH = os.path.expandvars(
     os.path.expanduser(
-        os.environ.get("CLEARTOUCHD_SOCKET", "/run/user/1000/cleartouchd.sock")
+        os.environ.get(
+            "CLEARTOUCHD_SOCKET",
+            "/home/solaymanehimite/.cache/cleartouchd.sock",
+        )
     )
 )
 BRUSH_SIZE_SENSITIVITY = 200.0

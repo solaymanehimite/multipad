@@ -23,13 +23,13 @@ The zip has Krita's required layout: a matching `.desktop` file beside the `mult
 The default socket is:
 
 ```text
-/run/user/1000/cleartouchd.sock
+/home/solaymanehimite/.cache/cleartouchd.sock
 ```
 
 Override it before starting Krita if needed:
 
 ```sh
-export CLEARTOUCHD_SOCKET=/run/user/1000/cleartouchd.sock
+export CLEARTOUCHD_SOCKET=/home/solaymanehimite/.cache/cleartouchd.sock
 ```
 
 ## Configuration
