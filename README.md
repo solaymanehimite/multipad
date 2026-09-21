@@ -61,6 +61,15 @@ if event:
 
 See [`examples/config.json`](examples/config.json). `app` matches the focused application ID; use `"*"` for every application. `event` is intentionally opaque so Quickshell or an application can decide what it means.
 
+## Krita bridge
+
+The `krita-plugin/` directory contains an installable Krita Python plugin. It maps slider 3 to brush size and slider 4 to brush opacity. Build its importer zip with:
+
+```sh
+cd krita-plugin
+./package.sh
+```
+
 ## Tests
 
 ```sh
