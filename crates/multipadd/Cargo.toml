@@ -1,0 +1,23 @@
+[package]
+name = "multipadd"
+description = "Raw touchpad gesture daemon for niri"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+ctrlc.workspace = true
+multipad-core = { path = "../multipad-core", version = "0.2.0" }
+multipad-evdev = { path = "../multipad-evdev", version = "0.2.0" }
+multipad-niri = { path = "../multipad-niri", version = "0.2.0" }
+multipad-protocol = { path = "../multipad-protocol", version = "0.2.0" }
+nix.workspace = true
+serde_json.workspace = true
+shellexpand.workspace = true
+
+[lints]
+workspace = true

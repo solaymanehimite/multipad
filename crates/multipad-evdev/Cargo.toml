@@ -1,0 +1,16 @@
+[package]
+name = "multipad-evdev"
+description = "Linux evdev touch-frame adapter for Multipad"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+evdev.workspace = true
+multipad-core = { path = "../multipad-core", version = "0.2.0" }
+thiserror.workspace = true
+
+[lints]
+workspace = true

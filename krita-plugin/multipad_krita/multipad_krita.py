@@ -1,4 +1,4 @@
-"""Krita bridge for cleartouchd's multipad socket."""
+"""Krita bridge for the multipadd event socket."""
 
 from __future__ import annotations
 
@@ -15,14 +15,20 @@ except ImportError:  # Krita builds using PyQt6
     from PyQt6.QtCore import QSocketNotifier, QTimer
 
 
-SOCKET_PATH = os.path.expandvars(
-    os.path.expanduser(
-        os.environ.get(
-            "CLEARTOUCHD_SOCKET",
-            "/home/solaymanehimite/.cache/cleartouchd.sock",
-        )
+def default_socket_path() -> str:
+    configured = os.environ.get("MULTIPADD_SOCKET") or os.environ.get(
+        "CLEARTOUCHD_SOCKET"
     )
-)
+    if configured:
+        return os.path.expandvars(os.path.expanduser(configured))
+
+    runtime_dir = os.environ.get("XDG_RUNTIME_DIR")
+    if runtime_dir:
+        return os.path.join(runtime_dir, "multipadd.sock")
+    return os.path.expanduser("~/.cache/multipadd.sock")
+
+
+SOCKET_PATH = default_socket_path()
 BRUSH_SIZE_SENSITIVITY = 200.0
 OPACITY_SENSITIVITY = 1.0
 
@@ -92,6 +98,7 @@ class MultipadKritaExtension(Extension):
             except OSError:
                 pass
             self._socket = None
+        self._buffer = b""
 
     def _read_notifier(self, *_args: Any) -> None:
         self._read_socket()

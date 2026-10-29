@@ -1,6 +1,5 @@
+/target/
+/krita-plugin/dist/
 __pycache__/
 *.py[cod]
-*.egg-info/
 .venv/
-build/
-dist/

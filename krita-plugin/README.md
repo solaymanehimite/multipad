@@ -1,50 +1,46 @@
 # Multipad Krita plugin
 
-Connects Krita to [`cleartouchd`](../../cleartouchd) through its Unix socket.
+This plugin connects Krita to the `multipadd` Unix socket.
 
-- Slider 3 (`brush_size`) changes the active brush size.
-- Slider 4 (`opacity`) changes the active brush opacity.
-- Positive deltas increase values; negative deltas decrease them.
-- The plugin reconnects automatically when `cleartouchd` starts later.
+- `brush_size` changes the active brush size.
+- `opacity` changes active brush opacity.
+- Positive deltas increase values and negative deltas decrease them.
+- The plugin reconnects once per second when the daemon is unavailable.
 
 ## Install from a zip
 
-1. Run `./package.sh`.
-2. In Krita, open **Tools → Scripts → Import Python Plugin**.
+1. Run `./package.sh` in this directory.
+2. In Krita, open **Tools > Scripts > Import Python Plugin**.
 3. Select `dist/multipad_krita.zip`.
 4. Restart Krita.
-5. Enable **Multipad Gesture Controls** under **Settings → Configure Krita → Python Plugin Manager**.
+5. Enable **Multipad Gesture Controls** under **Settings > Configure Krita > Python Plugin Manager**.
 6. Restart Krita again.
 
-The zip has Krita's required layout: a matching `.desktop` file beside the `multipad_krita/` Python package.
+The zip has Krita's required layout: a matching `.desktop` file beside the `multipad_krita/` package.
 
 ## Socket path
 
-The default socket is:
+The plugin checks `MULTIPADD_SOCKET`, then the old `CLEARTOUCHD_SOCKET` name for compatibility. Otherwise it uses `$XDG_RUNTIME_DIR/multipadd.sock`, matching the example daemon config.
 
-```text
-/home/solaymanehimite/.cache/cleartouchd.sock
-```
-
-Override it before starting Krita if needed:
+Set a custom path before starting Krita if needed:
 
 ```sh
-export CLEARTOUCHD_SOCKET=/home/solaymanehimite/.cache/cleartouchd.sock
+export MULTIPADD_SOCKET="$HOME/.cache/multipadd.sock"
 ```
 
-## Configuration
+## Zone bindings
 
-In `~/Dev/cleartouchd/config.json`, configure the bindings using Krita's actual niri app ID:
+Configure the third and fourth selector zones with Krita's actual niri application ID:
 
 ```json
 { "app": "krita", "event": "brush_size" },
 { "app": "krita", "event": "opacity" }
 ```
 
-Check the app ID with:
+Check the ID while Krita is focused:
 
 ```sh
 niri msg --json focused-window
 ```
 
-The plugin uses Krita's `activeView().brushSize()` / `setBrushSize()` and `opacity()` / `setOpacity()` APIs. Adjust `BRUSH_SIZE_SENSITIVITY` in `multipad_krita.py` if brush-size changes are too fast or too slow.
+The plugin uses Krita's `activeView().brushSize()` and `activeView().opacity()` APIs. Brush size is clamped to `1..1000`; opacity is clamped to `0..1`.

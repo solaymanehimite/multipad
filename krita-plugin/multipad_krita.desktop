@@ -4,4 +4,4 @@ ServiceTypes=Krita/PythonPlugin
 X-KDE-Library=multipad_krita
 X-Python-2-Compatible=false
 Name=Multipad Gesture Controls
-Comment=Use cleartouchd slider 3 for brush size and slider 4 for brush opacity.
+Comment=Use multipadd slider 3 for brush size and slider 4 for brush opacity.
