@@ -1,36 +1,35 @@
-# multipad
+# Multipad
 
-Multipad turns a two-contact touchpad gesture into four application-aware sliders on Linux.
+A Linux trackpad gesture daemon that turns touch input into configurable events.
 
-- Hold one contact in one of four zones along the left edge.
-- Place a second contact in the right rail.
-- Move the controller contact up to increase the selected value or down to decrease it.
-- The first matching frame only arms the gesture, so absolute contact position never causes a jump.
-- Bind each zone to a niri `app_id` and an opaque event name.
-- Receive updates as newline-delimited JSON over a Unix socket.
+Multipad reads multitouch input from an evdev device and sends JSON events to local clients over a Unix socket. Its current gesture maps touchpad movement to four relative slider values.
 
-The daemon reads raw evdev multitouch coordinates because libinput does not expose the per-contact absolute positions needed by the edge zones.
+## Requirements
 
-## Build and install
+- Linux
+- Rust 1.85 or newer
+- A compatible type-B multitouch touchpad
+- Read access to the touchpad's `/dev/input/event*` device
+- Optional: Niri, for matching gestures to the focused application
 
-You need a Rust 1.85 or newer toolchain. There are no system library dependencies.
+On systems that use the `input` group, you can grant your user access with:
+
+```sh
+sudo usermod -aG input "$USER"
+```
+
+Log out and back in after changing group membership. Members of `input` can read all input devices.
+
+## Build and run
+
+From the repository root:
 
 ```sh
 cargo build --release
 cargo install --locked --path crates/multipadd
 ```
 
-The installed `multipadd` is one binary. It does not need Python.
-
-The daemon needs read access to `/dev/input/event*`. On distributions that use the `input` group:
-
-```sh
-sudo usermod -aG input "$USER"
-```
-
-Log out and back in after changing groups. Membership in `input` permits reading all input devices, so do not grant it to untrusted accounts.
-
-Check device discovery and configuration before starting the daemon:
+Find a compatible touchpad and create a config file:
 
 ```sh
 multipadd --list-devices
@@ -39,15 +38,17 @@ cp examples/config.json ~/.config/multipad/config.json
 multipadd --config ~/.config/multipad/config.json --check
 ```
 
-Then run it:
+Start the daemon:
 
 ```sh
 multipadd --config ~/.config/multipad/config.json
 ```
 
-`device: "auto"` selects the first readable type-B multitouch pointer device. Set `device` to a stable `/dev/input/by-path/...-event-mouse` path if the machine has more than one compatible touchpad.
+Set `device` to `"auto"` to use the first compatible touchpad, or specify a `/dev/input/event*` path.
 
 ## Configuration
+
+The four entries in `zones` map touchpad zones, from top to bottom, to event names:
 
 ```json
 {
@@ -66,37 +67,23 @@ multipadd --config ~/.config/multipad/config.json
 }
 ```
 
-Paths support `~`, `$NAME`, and `${NAME}` expansion. The four zones run from top to bottom. Their array indexes and emitted zone numbers are `0` through `3`.
+Use `"*"` to match every application. App-specific matching uses Niri's focused-window information. Set `"niri_socket": null` to disable Niri integration; with it disabled, only wildcard bindings match.
 
-`app` must equal the focused niri window's `app_id`. Use `"*"` for every application. Find the current ID with:
+Slider values start at `0.5` unless you set `initial_value`. Values stay between `0` and `1`. Moving the controller finger up increases the value; moving it down decreases it.
 
-```sh
-niri msg --json focused-window
-```
+## Socket events
 
-Set `niri_socket` to `null` to disable niri integration. In that mode only `"*"` bindings match.
-
-Each slider starts at `0.5`. Set `initial_value` on a zone to change it. Values and applied deltas are clamped so values remain between `0` and `1`.
-
-## Socket protocol
-
-Every connected Unix stream client receives one compact JSON object per line:
+Clients connect to the configured Unix socket. Multipad sends one JSON object per line when a slider changes:
 
 ```json
 {"event":"brush_size","app":"krita","focused_app":"krita","title":"Painting.kra","zone":2,"value":0.53,"delta":0.012,"phase":"update"}
 ```
 
-Inspect events with:
-
-```sh
-socat - UNIX-CONNECT:"$XDG_RUNTIME_DIR/multipadd.sock"
-```
-
-The daemon also writes the same lines to standard output. A slow or disconnected socket client is removed without stopping input processing.
+The `event` name comes from the zone binding. `delta` is the applied change, and `value` is the updated slider value.
 
 ## Run as a user service
 
-The checked-in user service points to the Cargo-installed binary at `~/.cargo/bin/multipadd`. Install the unit with:
+After installing the binary and config, install the systemd unit:
 
 ```sh
 mkdir -p ~/.config/systemd/user
@@ -104,46 +91,19 @@ cp packaging/systemd/multipadd.service ~/.config/systemd/user/
 systemctl --user daemon-reload
 ```
 
-Niri's socket path must be present in the systemd user manager environment before starting the service:
+For Niri integration, import its socket path before starting the service:
 
 ```sh
 systemctl --user import-environment NIRI_SOCKET XDG_RUNTIME_DIR
 systemctl --user enable --now multipadd.service
 ```
 
-If niri's socket path changes after a compositor restart, import the new value and restart `multipadd`. You can run both commands from niri's `spawn-at-startup` configuration so each compositor session refreshes the path.
-
-## Krita bridge
-
-Krita exposes its brush API to Python plugins, so `krita-plugin/` remains a small Python client. The gesture engine, Linux input reader, niri integration, protocol, and daemon are Rust.
-
-The plugin maps `brush_size` events to active brush size and `opacity` events to active brush opacity. Build its importer zip with:
-
-```sh
-cd krita-plugin
-./package.sh
-```
-
-See [`krita-plugin/README.md`](krita-plugin/README.md) for installation details.
-
-## Workspace
-
-- `multipad-core`: pure gesture state machine
-- `multipad-evdev`: Linux type-B multitouch adapter and device discovery
-- `multipad-niri`: focused-window event-stream client
-- `multipad-protocol`: JSON config and event types
-- `multipadd`: daemon and Unix socket server
-
-The split keeps the gesture tests independent of Linux devices and niri. Installation still produces one executable.
-
 ## Development
+
+Run the workspace checks from the repository root:
 
 ```sh
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
-
-## License
-
-MIT. See [`LICENSE`](LICENSE).
