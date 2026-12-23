@@ -16,9 +16,7 @@ except ImportError:  # Krita builds using PyQt6
 
 
 def default_socket_path() -> str:
-    configured = os.environ.get("MULTIPADD_SOCKET") or os.environ.get(
-        "CLEARTOUCHD_SOCKET"
-    )
+    configured = os.environ.get("MULTIPADD_SOCKET")
     if configured:
         return os.path.expandvars(os.path.expanduser(configured))
 

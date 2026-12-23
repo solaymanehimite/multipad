@@ -20,7 +20,7 @@ The zip has Krita's required layout: a matching `.desktop` file beside the `mult
 
 ## Socket path
 
-The plugin checks `MULTIPADD_SOCKET`, then the old `CLEARTOUCHD_SOCKET` name for compatibility. Otherwise it uses `$XDG_RUNTIME_DIR/multipadd.sock`, matching the example daemon config.
+The plugin checks `MULTIPADD_SOCKET`. Otherwise it uses `$XDG_RUNTIME_DIR/multipadd.sock`, matching the example daemon config.
 
 Set a custom path before starting Krita if needed:
 
